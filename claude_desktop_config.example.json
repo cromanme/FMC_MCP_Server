@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "fmc": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "C:\\path\\to\\FMC_MCP_Server",
+        "run",
+        "fmc-mcp-server",
+        "--config",
+        "C:\\Users\\<you>\\AppData\\Roaming\\fmc-mcp\\config.toml"
+      ]
+    }
+  }
+}

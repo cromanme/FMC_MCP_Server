@@ -179,3 +179,10 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# fmc-mcp-server: never commit real configuration, credentials or certificates
+config.toml
+*.local.toml
+lab*.toml
+*.pem
+*.crt
+*.key

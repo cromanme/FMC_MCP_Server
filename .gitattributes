@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The bundled API catalog is verified by SHA-256: keep its bytes exactly as supplied.
+src/fmc_mcp/spec/*.json -text

@@ -1,0 +1,78 @@
+# fmc-mcp-server configuration (example — placeholders only).
+#
+# Copy to a private location OUTSIDE the repository, e.g.
+#   Windows: %APPDATA%\fmc-mcp\config.toml      macOS/Linux: ~/.config/fmc-mcp/config.toml
+# and restrict access to your user account (chmod 600 on macOS/Linux).
+# Point the server at it with --config <path> or the FMC_MCP_CONFIG environment variable.
+#
+# Every [fmc] value can instead come from an environment variable:
+#   FMC_HOST, FMC_USERNAME, FMC_PASSWORD, FMC_CA_CERT, FMC_DOMAIN
+# Environment variables take precedence over this file.
+
+[fmc]
+# Hostname or IP (optionally :port). HTTPS only; no path. Fixed for the server's lifetime.
+host = "fmc.example.internal"
+
+# Use a dedicated FMC API user with the least privilege you need
+# (a read-only role for read-only use). FMC allows one REST session per user:
+# don't share this account with people or other scripts.
+# username = "CHANGE_ME"
+# password = "CHANGE_ME"   # prefer FMC_PASSWORD in the environment or Claude config
+
+# PEM bundle of the CA that issued the FMC certificate (needed for self-signed/private CAs).
+# TLS verification is always on and cannot be disabled.
+# ca_cert = "C:/path/to/fmc-ca.pem"
+
+# Default domain (name such as "Global" or a UUID). Omit to use the user's default domain.
+# domain = "Global"
+
+# The bundled API catalog is for FMC 7.6.5. "enforce" refuses to send requests if the FMC
+# reports a different major.minor version; "warn" logs and continues; "off" skips the check.
+version_check = "enforce"
+expected_version = "7.6"
+
+[http]
+connect_timeout = 10        # seconds
+read_timeout = 60
+write_timeout = 60
+pool_timeout = 10
+max_response_bytes = 10000000   # hard cap per HTTP response
+max_concurrency = 4             # FMC allows 10 connections per source IP
+requests_per_minute = 100       # FMC allows 120 per user; keep headroom (max 120)
+max_rate_limit_retries = 3      # attempts after HTTP 429
+max_backoff_seconds = 30        # longest single wait; a longer Retry-After fails fast
+max_total_backoff_seconds = 90  # total wait budget per request
+read_retries = 2                # GET only: retries on timeouts / connection errors / 502-504
+
+[auth]
+token_lifetime_seconds = 1800   # FMC access tokens last 30 minutes
+refresh_margin_seconds = 300    # refresh this long before expiry
+max_refreshes = 3               # FMC allows 3 refreshes, then a new token is generated
+
+[pagination]
+default_page_size = 100
+max_page_size = 1000
+max_items = 2000                # cap for fetch_all
+max_pages = 50
+
+[output]
+max_output_bytes = 200000       # cap on the JSON returned to Claude per tool call
+
+[permissions]
+# Start read-only. Each switch registers its own tool; both are off by default.
+allow_writes = false            # create/update/delete operations (fmc_execute_write)
+allow_deployments = false       # deploy / rollback / upgrade operations (fmc_execute_deployment)
+
+# Optional: when non-empty, only these write operation IDs are allowed.
+write_allowlist = []
+# Optional: operation IDs that are always refused (reads included).
+deny_operations = []
+
+# Optional: directory that multipart uploads may read from (file names only, no paths).
+# upload_dir = "C:/fmc-uploads"
+max_upload_bytes = 50000000
+# Optional: directory where binary downloads (e.g. backups) are saved.
+# download_dir = "C:/fmc-downloads"
+
+[logging]
+level = "INFO"   # logs go to stderr; secrets are redacted
